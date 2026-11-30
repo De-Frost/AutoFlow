@@ -85,6 +85,8 @@ public class ProjectConfig implements WebMvcConfigurer {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(request -> request
                 .requestMatchers(PUBLIC_URLS).permitAll()
+                .requestMatchers("/espacio/disponibilidad").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                .requestMatchers("/espacio/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated()
         ).formLogin(form -> form //Formulario de inicio de sesion
                 .loginPage("/login")

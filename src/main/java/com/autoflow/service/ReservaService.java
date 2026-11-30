@@ -70,8 +70,11 @@ public class ReservaService {
         }
         Vehiculo vehiculo = vehiculoRepository.findById(reserva.getVehiculo().getIdVehiculo())
                 .orElseThrow(() -> new IllegalArgumentException("reserva.error01"));
-        Espacio espacio = espacioRepository.findById(reserva.getEspacio().getIdEspacio())
+        Espacio espacio = espacioRepository.bloquearPorId(reserva.getEspacio().getIdEspacio())
                 .orElseThrow(() -> new IllegalArgumentException("reserva.error01"));
+        if (!espacio.isActivo()) {
+            throw new IllegalArgumentException("reserva.error10");
+        }
         //Regla del profesor: no se permite si el espacio ya esta ocupado en ese horario
         //El 0 indica que es una reserva nueva (no hay ninguna que excluir)
         if (reservaRepository.existeConflicto(espacio.getIdEspacio(), reserva.getFecha(),
@@ -132,7 +135,7 @@ public class ReservaService {
         if (inicio.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("reserva.error03");
         }
-        Espacio espacio = espacioRepository.findById(datos.getEspacio().getIdEspacio())
+        Espacio espacio = espacioRepository.bloquearPorId(datos.getEspacio().getIdEspacio())
                 .orElseThrow(() -> new IllegalArgumentException("reserva.error01"));
         if (!espacio.isActivo()) {
             throw new IllegalArgumentException("reserva.error10");

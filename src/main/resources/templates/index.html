@@ -14,7 +14,7 @@
                 <!--Habilitar al integrar el modulo-->
                 <div class="col"><a class="af-pill disabled" aria-disabled="true" tabindex="-1">[[#{plantilla.vehiculos}]]</a></div>
                 <div class="col"><a th:href="@{/cliente/listado}" class="af-pill">[[#{plantilla.clientes}]]</a></div>
-                <div class="col"><a class="af-pill disabled" aria-disabled="true" tabindex="-1">[[#{plantilla.espacios}]]</a></div>
+                <div class="col" sec:authorize="hasAnyRole('ADMINISTRADOR', 'RECEPCIONISTA')" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><a th:href="@{/espacio/disponibilidad}" class="af-pill">[[#{plantilla.espacios}]]</a></div>
                 <div class="col"><a th:href="@{/repuesto/listado}" class="af-pill">[[#{plantilla.repuestos}]]</a></div>
                 <div class="col"><a th:href="@{/factura/pendientes}" class="af-pill">[[#{plantilla.facturacion}]]</a></div>
             </div>
