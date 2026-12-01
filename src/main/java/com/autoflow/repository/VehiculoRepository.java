@@ -14,4 +14,7 @@ public interface VehiculoRepository extends JpaRepository<Vehiculo, Integer> {
 
     public List<Vehiculo> findByPlacaContainingIgnoreCaseOrClienteNombreContainingIgnoreCaseOrderByPlacaAsc(
             String placa, String nombreCliente);
+
+    //HU-R13: la placa no se puede repetir
+    public boolean existsByPlacaIgnoreCase(String placa);
 }
