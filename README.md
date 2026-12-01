@@ -93,3 +93,13 @@ AutoFlow reúne en una sola aplicación web las actividades de un taller automot
 - **Prototipo de diseño:** Figma del equipo.
 - **Video Evidencia Avance2:** [Video](https://ufidelitas-my.sharepoint.com/:v:/r/personal/eflores80385_ufide_ac_cr/_layouts/15/stream.aspx?id=%2Fpersonal%2Feflores80385_ufide_ac_cr%2FDocuments%2FProyecto%20-%20Desarrollo%20de%20Aplicaciones%20Web%20y%20Patrones%2FAvance%202%2FEvidencia_Avance2_G1.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQrsa1IIuxRbTI9gC-G6OwNfEgUC9Xup03wI-RCkj0Amgu7KCA).
 
+
+## HU-R01 y HU-R02: espacios y disponibilidad
+
+En Inicio → Espacios se consulta la agenda por fecha. Administrador y recepcionista pueden consultar; solo el administrador puede gestionar el catálogo desde Gestionar espacios. El catálogo permite crear, editar y activar/desactivar con confirmación. Los códigos son únicos y los tipos admitidos son Bahía y Elevador. La desactivación conserva las reservas existentes y bloquea nuevas reservas.
+
+La agenda usa franjas de una hora, inicialmente de 08:00 a 17:00, configurables mediante `autoflow.horario.apertura` y `autoflow.horario.cierre`. Usa la hora de Costa Rica. Un solapamiento parcial ocupa toda la franja; las reservas canceladas no ocupan espacio. Los espacios inactivos y las horas pasadas aparecen como No disponible; las reservas existentes se muestran como Reservado incluso si el espacio se desactivó.
+
+Reservar abre el formulario existente con espacio, fecha e intervalo precargados. La disponibilidad se vuelve a validar al guardar. Creación, modificación y desactivación bloquean transaccionalmente el espacio para coordinar operaciones concurrentes. No se requieren cambios al esquema SQL.
+
+Pruebas: `mvn -Dtest=EspacioServiceTests test`.

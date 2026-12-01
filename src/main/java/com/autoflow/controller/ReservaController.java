@@ -31,7 +31,13 @@ public class ReservaController {
             @RequestParam(value = "fecha", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(value = "estado", required = false) String estado,
             @RequestParam(value = "placa", required = false) String placa,
+            @RequestParam(required = false) Integer idEspacio,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") java.time.LocalTime horaInicio,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") java.time.LocalTime horaFin,
             Model model) {
+        model.addAttribute("idEspacioSeleccionado", idEspacio);
+        model.addAttribute("horaInicioSeleccionada", horaInicio);
+        model.addAttribute("horaFinSeleccionada", horaFin);
         var reservas = reservaService.buscar(fecha, estado, placa);
         model.addAttribute("reservas", reservas);
         model.addAttribute("totalReservas", reservas.size());
