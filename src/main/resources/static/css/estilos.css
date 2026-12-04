@@ -200,3 +200,12 @@ main {
 .af-login-tarjeta .af-pill { max-width: 220px; margin-inline: auto; cursor: pointer; }
 .af-login-idiomas { margin-top: 1rem; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
 .af-login-idiomas a { color: #fff; }
+
+/* Gestión y disponibilidad de espacios */
+.af-tabla-espacios { --bs-table-color: #3678d9; font-size: 1.1rem; }
+.af-tabla-espacios th { padding-block: 1.2rem; }
+.af-agenda th { color: #3678d9; white-space: nowrap; }
+.af-celda { display: block; min-width: 95px; padding: .45rem .3rem; color: white; font-size: .8rem; text-decoration: none; border-radius: 4px; }
+.af-libre { background: #3678d9; } .af-libre:hover { background: #24569d; color: white; }
+.af-ocupado { background: #727272; } .af-no-disponible { background: #d71920; }
+.af-leyenda span { background: white; border-radius: 30px; padding: .35rem .8rem; font-weight: 600; }

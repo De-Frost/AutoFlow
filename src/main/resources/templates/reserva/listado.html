@@ -6,6 +6,7 @@
         <header th:replace="~{general/fragmentos :: header}"/>
 
         <main>
+            <div class="container pt-3" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><a class="af-pill w-auto d-inline-block" th:href="@{/espacio/disponibilidad}">Consultar disponibilidad</a></div>
             <section th:replace="~{reserva/fragmentos :: listado}"/>
             <section th:replace="~{reserva/fragmentos :: agregar}"/>
             <section th:replace="~{reserva/fragmentos :: cancelar}"/>
@@ -15,5 +16,6 @@
         <div class="container pb-3"><span class="af-ruta">[[#{reserva.ruta}]]</span></div>
 
         <footer th:replace="~{general/fragmentos :: footer}"/>
+        <script th:if="${idEspacioSeleccionado != null}" th:src="@{/js/disponibilidad.js}"></script>
     </body>
 </html>

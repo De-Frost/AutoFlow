@@ -187,4 +187,36 @@ public class RecepcionController {
             return "redirect:/recepcion/sin-reserva/" + idVehiculo;
         }
     }
+    
+    @GetMapping("/comprobantes")
+    public String consultarComprobantes(Model model) {
+
+        model.addAttribute("recepciones",
+                recepcionService.listarRecepciones());
+
+        return "recepcion/comprobantes";
+    }
+
+    @GetMapping("/comprobante/{idRecepcion}")
+    public String mostrarComprobante(
+            @PathVariable Integer idRecepcion,
+            Model model,
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
+
+        try {
+            Recepcion recepcion =
+                    recepcionService.obtenerRecepcion(idRecepcion);
+
+            model.addAttribute("recepcion", recepcion);
+
+            return "recepcion/comprobante";
+
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage(e.getMessage(), null, locale));
+
+            return "redirect:/recepcion/comprobantes";
+        }
+    }
 }

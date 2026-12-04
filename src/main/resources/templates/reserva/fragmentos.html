@@ -108,20 +108,21 @@
                             <label for="espacio" class="form-label">[[#{reserva.espacio}]]</label>
                             <select id="espacio" name="espacio.idEspacio" class="form-select" required="true">
                                 <option value="">[[#{reserva.seleccione}]]</option>
-                                <option th:each="e : ${espacios}" th:value="${e.idEspacio}">
+                                <option th:each="e : ${espacios}" th:value="${e.idEspacio}" th:selected="${e.idEspacio == idEspacioSeleccionado}">
                                     [[${e.codigo}]] - [[${e.nombre}]]</option>
                             </select></div>
                         <div class="mb-3">
                             <label for="fechaReserva" class="form-label">[[#{reserva.fecha}]]</label>
                             <input type="date" id="fechaReserva" name="fecha" class="form-control"
+                                   th:value="${fecha}"
                                    th:min="${#temporals.createToday()}" required="true"/></div>
                         <div class="row">
                             <div class="col-sm-6 mb-3">
                                 <label for="horaInicio" class="form-label">[[#{reserva.horaInicio}]]</label>
-                                <input type="time" id="horaInicio" name="horaInicio" class="form-control" required="true"/></div>
+                                <input type="time" id="horaInicio" name="horaInicio" th:value="${horaInicioSeleccionada}" class="form-control" required="true"/></div>
                             <div class="col-sm-6 mb-3">
                                 <label for="horaFin" class="form-label">[[#{reserva.horaFin}]]</label>
-                                <input type="time" id="horaFin" name="horaFin" class="form-control" required="true"/></div>
+                                <input type="time" id="horaFin" name="horaFin" th:value="${horaFinSeleccionada}" class="form-control" required="true"/></div>
                         </div>
                         <div class="mb-3">
                             <label for="motivo" class="form-label">[[#{reserva.motivo}]]</label>
