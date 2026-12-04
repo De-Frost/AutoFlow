@@ -1,0 +1,155 @@
+<!-- Vehiculos registrados con busqueda y boton registrar -->
+<section th:fragment="listado" class="container py-3">
+    <div class="af-tarjeta">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="af-tarjeta-titulo h4 m-0 me-auto">
+                [[#{vehiculo.listado}]]
+                <span class="badge text-bg-primary">[[${totalVehiculos}]]</span>
+            </h1>
+            <!-- Busqueda por placa o propietario -->
+            <form th:action="@{/vehiculo/listado}" method="get" class="d-flex gap-2" role="search">
+                <input type="search" name="buscar" th:value="${buscar}" class="form-control"
+                       th:placeholder="#{vehiculo.buscar}" th:aria-label="#{vehiculo.buscar}"/>
+                <button type="submit" class="btn btn-outline-primary" th:aria-label="#{vehiculo.buscar}">
+                    <i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            <a th:href="@{/vehiculo/propietario}" class="btn btn-primary" sec:authorize="!hasRole('CLIENTE')">
+                <i class="fa-solid fa-plus"></i> [[#{vehiculo.agregar}]]</a>
+        </div>
+
+        <div th:if="${vehiculos != null and !vehiculos.empty}" class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                        <th>[[#{vehiculo.placa}]]</th>
+                        <th>[[#{vehiculo.marca}]]</th>
+                        <th>[[#{vehiculo.modelo}]]</th>
+                        <th>[[#{vehiculo.anio}]]</th>
+                        <th>[[#{vehiculo.propietario}]]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="v : ${vehiculos}">
+                        <td class="fw-semibold">[[${v.placa}]]</td>
+                        <td>[[${v.marca}]]</td>
+                        <td>[[${v.modelo}]]</td>
+                        <td>[[${v.anio}]]</td>
+                        <td>[[${v.cliente.identificacion}]] - [[${v.cliente.nombre}]]</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center p-2" th:if="${vehiculos == null or vehiculos.empty}">
+            <span>[[#{lista.vacia}]]</span></div>
+    </div>
+</section>
+
+<!-- Paso 1: buscar al cliente propietario -->
+<section th:fragment="propietario" class="container py-3">
+    <div class="af-tarjeta mx-auto" style="max-width: 760px;">
+        <div class="mb-3">
+            <a th:href="@{/vehiculo/listado}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+        </div>
+        <h1 class="af-tarjeta-titulo h4 mb-2">[[#{vehiculo.propietario.titulo}]]</h1>
+        <p>[[#{vehiculo.propietario.texto}]]</p>
+
+        <form th:action="@{/vehiculo/propietario}" method="get" class="mb-4" role="search">
+            <label for="buscar" class="form-label">[[#{cliente.buscar}]]</label>
+            <div class="d-flex gap-2">
+                <input type="search" id="buscar" name="buscar" th:value="${buscar}" class="form-control"
+                       th:placeholder="#{cliente.buscar}"/>
+                <button type="submit" class="btn btn-primary text-nowrap">
+                    <i class="fa-solid fa-magnifying-glass"></i> [[#{reserva.buscar}]]</button>
+            </div>
+        </form>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(clientes)}">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                        <th>[[#{cliente.identificacion}]]</th>
+                        <th>[[#{cliente.nombre}]]</th>
+                        <th>[[#{cliente.telefono}]]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${clientes}">
+                        <td class="fw-semibold">[[${c.identificacion}]]</td>
+                        <td>[[${c.nombre}]]</td>
+                        <td>[[${c.telefono}]]</td>
+                        <td class="text-nowrap text-end">
+                            <a th:href="@{/vehiculo/agregar/{id}(id=${c.idCliente})}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-check"></i> [[#{vehiculo.seleccionar}]]</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center p-2" th:if="${#lists.isEmpty(clientes)}">
+            <span>[[#{lista.vacia}]]</span></div>
+
+        <!-- Si el cliente no existe se registra primero (HU-R12) -->
+        <div class="text-end mt-2">
+            <a th:href="@{/cliente/listado}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-plus"></i> [[#{vehiculo.nuevocliente}]]</a>
+        </div>
+    </div>
+</section>
+
+<!-- Paso 2: datos del vehiculo con el propietario seleccionado -->
+<section th:fragment="agregar" class="container py-3">
+    <div class="af-tarjeta mx-auto" style="max-width: 640px;">
+        <div class="mb-3">
+            <a th:href="@{/vehiculo/propietario}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+        </div>
+        <h1 class="af-tarjeta-titulo h4 mb-3">[[#{vehiculo.agregar}]]</h1>
+
+        <!-- Datos del propietario seleccionado -->
+        <h2 class="h6 text-uppercase text-primary">[[#{vehiculo.datospropietario}]]</h2>
+        <dl class="row mb-3">
+            <dt class="col-sm-4">[[#{cliente.identificacion}]]</dt>
+            <dd class="col-sm-8">[[${cliente.identificacion}]]</dd>
+            <dt class="col-sm-4">[[#{cliente.nombre}]]</dt>
+            <dd class="col-sm-8">[[${cliente.nombre}]]</dd>
+            <dt class="col-sm-4">[[#{cliente.telefono}]]</dt>
+            <dd class="col-sm-8">[[${cliente.telefono}]]</dd>
+            <dt class="col-sm-4">[[#{cliente.correo}]]</dt>
+            <dd class="col-sm-8">[[${cliente.correo}]]</dd>
+            <dt class="col-sm-4">[[#{vehiculo.vehiculoscliente}]]</dt>
+            <dd class="col-sm-8">
+                <span th:each="v : ${vehiculosCliente}" class="badge text-bg-secondary me-1">[[${v.placa}]]</span>
+                <span th:if="${#lists.isEmpty(vehiculosCliente)}">-</span>
+            </dd>
+        </dl>
+
+        <h2 class="h6 text-uppercase text-primary">[[#{vehiculo.datosvehiculo}]]</h2>
+        <form th:action="@{/vehiculo/guardar}" th:object="${vehiculo}" method="post" class="was-validated">
+            <input type="hidden" name="idCliente" th:value="${cliente.idCliente}"/>
+            <div class="mb-3">
+                <label for="placa" class="form-label">[[#{vehiculo.placa}]]</label>
+                <input type="text" id="placa" th:field="*{placa}" class="form-control text-uppercase"
+                       maxlength="10" required="true"/>
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label for="marca" class="form-label">[[#{vehiculo.marca}]]</label>
+                    <input type="text" id="marca" th:field="*{marca}" class="form-control" maxlength="50" required="true"/>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label for="modelo" class="form-label">[[#{vehiculo.modelo}]]</label>
+                    <input type="text" id="modelo" th:field="*{modelo}" class="form-control" maxlength="50" required="true"/>
+                </div>
+            </div>
+            <div class="mb-3" style="max-width: 200px;">
+                <label for="anio" class="form-label">[[#{vehiculo.anio}]]</label>
+                <input type="number" id="anio" th:field="*{anio}" class="form-control"
+                       min="1900" th:max="${#temporals.year(#temporals.createNow()) + 1}" required="true"/>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+            </div>
+        </form>
+    </div>
+</section>
