@@ -24,8 +24,8 @@ public class Usuario implements Serializable {
     @Size(max = 30)
     private String username;
 
+    //Vacia al editar significa conservar la contrasena actual
     @Column(nullable = false, length = 512)
-    @NotBlank
     private String password;
 
     @Column(nullable = false, length = 100)
