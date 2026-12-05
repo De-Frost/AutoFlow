@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+
+        <main>
+            <!-- HU-R07: Reserva confirmada -->
+            <section class="container py-3">
+                <div class="af-tarjeta mx-auto" style="max-width: 640px;">
+                    <div class="af-confirmacion">
+                        <i class="fa-solid fa-circle-check fa-3x"></i>
+                        <h1 class="h3 mt-3 mb-1">[[#{solicitud.confirmada}]]</h1>
+                        <p class="m-0">[[#{solicitud.confirmada.texto}]]</p>
+                    </div>
+
+                    <dl class="row mb-4">
+                        <dt class="col-sm-5">[[#{solicitud.numero}]]</dt>
+                        <dd class="col-sm-7 fw-semibold">[[${'#' + reserva.idReserva}]]</dd>
+                        <dt class="col-sm-5">[[#{solicitud.vehiculo}]]</dt>
+                        <dd class="col-sm-7">[[${reserva.vehiculo.placa}]] - [[${reserva.vehiculo.marca}]] [[${reserva.vehiculo.modelo}]]</dd>
+                        <dt class="col-sm-5">[[#{reserva.espacio}]]</dt>
+                        <dd class="col-sm-7">[[${reserva.espacio.codigo}]] - [[${reserva.espacio.nombre}]]</dd>
+                        <dt class="col-sm-5">[[#{reserva.fecha}]]</dt>
+                        <dd class="col-sm-7">[[${#temporals.format(reserva.fecha, 'dd/MM/yyyy')}]]</dd>
+                        <dt class="col-sm-5">[[#{reserva.horario}]]</dt>
+                        <dd class="col-sm-7">[[${#temporals.format(reserva.horaInicio, 'HH:mm')}]] - [[${#temporals.format(reserva.horaFin, 'HH:mm')}]]</dd>
+                        <dt class="col-sm-5">[[#{reserva.motivo}]]</dt>
+                        <dd class="col-sm-7">[[${reserva.motivo}]]</dd>
+                        <dt class="col-sm-5">[[#{reserva.estado}]]</dt>
+                        <dd class="col-sm-7"><span class="badge text-bg-success">[[${reserva.estado}]]</span></dd>
+                    </dl>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        <a th:href="@{/}" class="btn btn-secondary">
+                            <i class="fa-solid fa-house"></i> [[#{plantilla.inicio}]]</a>
+                        <a th:href="@{/reserva/solicitar}" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> [[#{solicitud.nueva}]]</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Nombre de la seccion -->
+        <div class="container pb-3"><span class="af-ruta">[[#{solicitud.ruta}]]</span></div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

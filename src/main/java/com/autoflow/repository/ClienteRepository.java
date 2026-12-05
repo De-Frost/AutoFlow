@@ -23,4 +23,7 @@ public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
     //El cliente al que pertenece una cuenta de usuario
     @Query("SELECT c FROM Cliente c WHERE c.usuario.idUsuario = :idUsuario")
     public Optional<Cliente> consultaClienteDeUsuario(@Param("idUsuario") Integer idUsuario);
+
+    //HU-R07: cliente asociado a la cuenta del usuario que inicio sesion
+    public Optional<Cliente> findByUsuarioUsername(String username);
 }

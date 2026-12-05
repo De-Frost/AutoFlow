@@ -219,6 +219,11 @@ INSERT INTO vehiculo (placa, marca, modelo, anio, id_cliente) VALUES
   ("JKL789", "Nissan", "Sentra", 2016, 2),
   ("MNP321", "Suzuki", "Swift", 2020, 3);
 
+/* Usuario de prueba con rol CLIENTE (HU-R07), asociado a Ana Quesada */
+INSERT INTO usuario (username, password, nombre, activo, id_rol) VALUES
+  ("cliente", "{noop}Cliente1", "Ana Quesada Ramírez", TRUE, 4);
+UPDATE cliente SET id_usuario = LAST_INSERT_ID() WHERE identificacion = "1-1111-1111";
+
 INSERT INTO reserva (fecha, hora_inicio, hora_fin, motivo, estado, id_cliente, id_vehiculo, id_espacio) VALUES
   (CURDATE() + INTERVAL 1 DAY, "08:00", "10:00", "Cambio de aceite y filtros", "Confirmada", 1, 1, 1),
   (CURDATE() + INTERVAL 1 DAY, "10:00", "12:00", "Revisión de frenos", "Confirmada", 2, 3, 2);

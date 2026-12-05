@@ -96,4 +96,14 @@ public class RecepcionService {
 
         return recepcionRepository.save(recepcion);
     }
+    
+    public List<Recepcion> listarRecepciones() {
+        return recepcionRepository.findAllByOrderByFechaIngresoDesc();
+    }
+
+    //Obtener una recepcion existente
+    public Recepcion obtenerRecepcion(Integer idRecepcion) {
+        return recepcionRepository.findById(idRecepcion)
+                .orElseThrow(() -> new IllegalArgumentException("recepcion.error05"));
+    }
 }

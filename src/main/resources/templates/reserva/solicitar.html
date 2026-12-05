@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+
+        <main>
+            <!-- HU-R07: Realizar reserva al taller (cliente) -->
+            <section class="container py-3">
+                <div class="af-tarjeta mx-auto" style="max-width: 640px;">
+                    <div class="mb-3">
+                        <a th:href="@{/}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                    </div>
+                    <h1 class="af-tarjeta-titulo h4 mb-2">[[#{solicitud.titulo}]]</h1>
+                    <p>[[#{solicitud.texto}]]</p>
+
+                    <!-- El cliente aun no tiene vehiculos registrados -->
+                    <div th:if="${#lists.isEmpty(vehiculos)}" class="alert alert-warning m-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i> [[#{solicitud.sinvehiculos}]]</div>
+
+                    <form th:unless="${#lists.isEmpty(vehiculos)}" th:action="@{/reserva/solicitar}"
+                          th:object="${reserva}" method="post" class="was-validated">
+                        <!-- Solo se muestran los vehiculos de la cuenta del cliente -->
+                        <div class="mb-3">
+                            <label for="vehiculo" class="form-label">[[#{solicitud.vehiculo}]]</label>
+                            <select id="vehiculo" th:field="*{vehiculo.idVehiculo}" class="form-select" required="true">
+                                <option value="">[[#{reserva.seleccione}]]</option>
+                                <option th:each="v : ${vehiculos}" th:value="${v.idVehiculo}"
+                                        th:text="${v.placa} + ' - ' + ${v.marca} + ' ' + ${v.modelo} + ' (' + ${v.anio} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fecha" class="form-label">[[#{reserva.fecha}]]</label>
+                            <input type="date" id="fecha" th:field="*{fecha}" class="form-control"
+                                   th:min="${#temporals.createToday()}" required="true"/>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <label for="horaInicio" class="form-label">[[#{reserva.horaInicio}]]</label>
+                                <input type="time" id="horaInicio" th:field="*{horaInicio}" class="form-control" required="true"/>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label for="horaFin" class="form-label">[[#{reserva.horaFin}]]</label>
+                                <input type="time" id="horaFin" th:field="*{horaFin}" class="form-control" required="true"/>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label">[[#{reserva.motivo}]]</label>
+                            <textarea id="motivo" th:field="*{motivo}" class="form-control" rows="2"
+                                      maxlength="255" required="true"></textarea>
+                        </div>
+                        <p class="form-text"><i class="fa-solid fa-circle-info"></i> [[#{solicitud.espacioauto}]]</p>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-calendar-check"></i> [[#{solicitud.confirmar}]]</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Nombre de la seccion -->
+        <div class="container pb-3"><span class="af-ruta">[[#{solicitud.ruta}]]</span></div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>
