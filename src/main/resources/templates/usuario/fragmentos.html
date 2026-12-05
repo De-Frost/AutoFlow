@@ -1,0 +1,161 @@
+<!-- Usuarios con busqueda y boton registrar -->
+<section th:fragment="listado" class="container py-3">
+    <div class="af-tarjeta">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="af-tarjeta-titulo h4 m-0 me-auto">
+                [[#{usuario.listado}]]
+                <span class="badge text-bg-primary">[[${totalUsuarios}]]</span>
+            </h1>
+            <!-- Busqueda por usuario o nombre -->
+            <form th:action="@{/usuario/listado}" method="get" class="d-flex gap-2" role="search">
+                <input type="search" name="buscar" th:value="${buscar}" class="form-control"
+                       th:placeholder="#{usuario.buscar}" th:aria-label="#{usuario.buscar}"/>
+                <button type="submit" class="btn btn-outline-primary" th:aria-label="#{usuario.buscar}">
+                    <i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            <button type="button" class="btn btn-primary"
+                    data-bs-toggle="modal" data-bs-target="#agregarUsuarioModal">
+                <i class="fa-solid fa-plus"></i> [[#{usuario.agregar}]]</button>
+        </div>
+
+        <div th:if="${usuarios != null and !usuarios.empty}" class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                        <th>[[#{usuario.username}]]</th>
+                        <th>[[#{usuario.nombre}]]</th>
+                        <th>[[#{usuario.rol}]]</th>
+                        <th>[[#{usuario.estado}]]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${usuarios}">
+                        <td class="fw-semibold">[[${u.username}]]</td>
+                        <td>[[${u.nombre}]]</td>
+                        <td><span class="badge text-bg-info" th:text="#{${'rol.' + u.rol.nombre}}"></span></td>
+                        <td>
+                            <span th:if="${u.activo}" class="badge text-bg-success">[[#{texto.activo}]]</span>
+                            <span th:unless="${u.activo}" class="badge text-bg-secondary">[[#{texto.inactivo}]]</span>
+                        </td>
+                        <td class="text-nowrap text-end">
+                            <a th:href="@{/usuario/modificar/}+${u.idUsuario}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="text-center p-2" th:if="${usuarios == null or usuarios.empty}">
+            <span>[[#{lista.vacia}]]</span></div>
+    </div>
+</section>
+
+<!-- Ventana para registrar un usuario -->
+<section th:fragment="agregar">
+    <div class="modal fade" id="agregarUsuarioModal" tabindex="-1"
+         aria-labelledby="agregarUsuarioLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h2 class="modal-title fs-5" id="agregarUsuarioLabel">
+                        [[#{usuario.agregar}]]</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/usuario/guardar}" th:object="${usuario}" class="was-validated" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">[[#{usuario.username}]]</label>
+                            <input type="text" id="username" name="username" class="form-control"
+                                   maxlength="30" autocomplete="off" required="true"/></div>
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">[[#{usuario.nombre}]]</label>
+                            <input type="text" id="nombre" name="nombre" class="form-control"
+                                   maxlength="100" required="true"/></div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">[[#{usuario.password}]]</label>
+                            <input type="password" id="password" name="password" class="form-control"
+                                   maxlength="100" autocomplete="new-password" required="true"/>
+                            <div class="form-text">[[#{usuario.passwordayuda}]]</div></div>
+                        <div class="mb-3">
+                            <label for="idRol" class="form-label">[[#{usuario.rol}]]</label>
+                            <select id="idRol" name="idRol" class="form-select" required="true">
+                                <option th:each="r : ${roles}" th:value="${r.idRol}" th:data-rol="${r.nombre}"
+                                        th:text="#{${'rol.' + r.nombre}}"></option>
+                            </select></div>
+                        <!-- Solo para el rol CLIENTE: se une a un cliente que aun no tiene cuenta -->
+                        <div class="mb-3" id="bloque-cliente" hidden="true">
+                            <label for="idCliente" class="form-label">[[#{usuario.cliente}]]</label>
+                            <select id="idCliente" name="idCliente" class="form-select" disabled="true">
+                                <option value="">[[#{usuario.cliente.elegir}]]</option>
+                                <option th:each="c : ${clientes}" th:value="${c.idCliente}"
+                                        th:text="${c.identificacion} + ' - ' + ${c.nombre}"></option>
+                            </select>
+                            <div class="form-text" th:if="${clientes.empty}">[[#{usuario.sinclientes}]]</div></div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" id="activo" class="form-check-input" th:field="*{activo}"/>
+                            <label for="activo" class="form-check-label">[[#{texto.activo}]]</label></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Actualizar un usuario -->
+<section th:fragment="editar" class="container py-3">
+    <div class="af-tarjeta mx-auto" style="max-width: 640px;">
+        <h1 class="af-tarjeta-titulo h4 mb-3">[[#{usuario.modificar}]]</h1>
+        <form method="post" th:action="@{/usuario/guardar}" th:object="${usuario}" class="was-validated">
+            <input type="hidden" name="idUsuario" th:value="${usuario.idUsuario}"/>
+            <div class="mb-3">
+                <label for="username" class="form-label">[[#{usuario.username}]]</label>
+                <input type="text" id="username" name="username" class="form-control"
+                       th:value="${usuario.username}" readonly="readonly"/>
+                <div class="form-text">[[#{usuario.usernamefijo}]]</div>
+            </div>
+            <div class="mb-3">
+                <label for="nombre" class="form-label">[[#{usuario.nombre}]]</label>
+                <input type="text" id="nombre" name="nombre" class="form-control"
+                       th:value="${usuario.nombre}" maxlength="100" required="true"/>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">[[#{usuario.password}]]</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       maxlength="100" autocomplete="new-password"/>
+                <div class="form-text">[[#{usuario.passwordcambio}]]</div>
+            </div>
+            <div class="mb-3" th:unless="${esCliente}">
+                <label for="idRol" class="form-label">[[#{usuario.rol}]]</label>
+                <select id="idRol" name="idRol" class="form-select" required="true">
+                    <option th:each="r : ${roles}" th:value="${r.idRol}"
+                            th:selected="${r.idRol == usuario.rol.idRol}"
+                            th:text="#{${'rol.' + r.nombre}}"></option>
+                </select>
+            </div>
+            <!-- Un cliente conserva su rol y su cliente asociado -->
+            <div class="mb-3" th:if="${esCliente}">
+                <input type="hidden" name="idRol" th:value="${usuario.rol.idRol}"/>
+                <span class="form-label d-block">[[#{usuario.rol}]]</span>
+                <span class="badge text-bg-info" th:text="#{${'rol.' + usuario.rol.nombre}}"></span>
+                <span th:if="${cliente != null}" class="ms-2">
+                    [[${cliente.identificacion}]] - [[${cliente.nombre}]]</span>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" id="activo" class="form-check-input" th:field="*{activo}"/>
+                <label for="activo" class="form-check-label">[[#{texto.activo}]]</label>
+            </div>
+            <div class="d-flex gap-2 justify-content-end">
+                <a th:href="@{/usuario/listado}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> [[#{usuario.guardarcambios}]]</button>
+            </div>
+        </form>
+    </div>
+</section>

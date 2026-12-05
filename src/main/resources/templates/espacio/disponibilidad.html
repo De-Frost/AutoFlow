@@ -1,15 +1,15 @@
-<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{general/fragmentos :: head}"></head><body>
-<header th:replace="~{general/fragmentos :: header}"></header><main class="container py-4 af-espacios"><h1 class="af-ruta h4 mb-4">¡Consulta los espacios disponibles de AutoFlow!</h1>
+<header th:replace="~{general/fragmentos :: header}"></header><main class="container py-4 af-espacios"><h1 class="af-ruta h4 mb-4">[[#{espacio.disponibilidad}]]</h1>
 <form method="get" th:action="@{/espacio/disponibilidad}" class="d-flex flex-wrap gap-2 align-items-end mb-3">
-<a class="af-pill w-auto" th:href="@{/espacio/disponibilidad(fecha=${fecha.minusDays(1)})}" aria-label="Día anterior">←</a>
-<div><label for="fecha" class="text-white">Indicar fecha</label><input class="form-control rounded-pill" type="date" id="fecha" name="fecha" th:value="${fecha}" required/></div><button class="af-pill w-auto border-0" type="submit">Consultar</button>
-<a class="af-pill w-auto" th:href="@{/espacio/disponibilidad(fecha=${fecha.plusDays(1)})}" aria-label="Día siguiente">→</a></form>
-<div class="d-flex flex-wrap gap-2 mb-3 af-leyenda"><span>Estado:</span><span class="text-primary">● Disponible</span><span class="text-secondary">● Reservado</span><span class="text-danger">● No disponible</span></div>
-<section class="af-tarjeta"><p th:if="${#lists.isEmpty(filas)}">No hay espacios registrados.</p>
-<div class="table-responsive" th:unless="${#lists.isEmpty(filas)}"><table class="table table-bordered text-center align-middle af-agenda"><caption th:text="${'Disponibilidad del ' + #temporals.format(fecha, 'dd/MM/yyyy') + '. Franjas de una hora.'}"></caption>
-<thead><tr><th scope="col">Espacio</th><th scope="col" th:each="f : ${franjas}" th:text="${#temporals.format(f.inicio, 'HH:mm') + '–' + #temporals.format(f.fin, 'HH:mm')}"></th></tr></thead>
+<a class="af-pill w-auto" th:href="@{/espacio/disponibilidad(fecha=${fecha.minusDays(1)})}" th:aria-label="#{espacio.diaanterior}">←</a>
+<div><label for="fecha" class="text-white">[[#{espacio.fecha}]]</label><input class="form-control rounded-pill" type="date" id="fecha" name="fecha" th:value="${fecha}" required/></div><button class="af-pill w-auto border-0" type="submit">[[#{espacio.consultar}]]</button>
+<a class="af-pill w-auto" th:href="@{/espacio/disponibilidad(fecha=${fecha.plusDays(1)})}" th:aria-label="#{espacio.diasiguiente}">→</a></form>
+<div class="d-flex flex-wrap gap-2 mb-3 af-leyenda"><span>[[#{espacio.leyenda}]]</span><span class="text-primary">● [[#{espacio.disponible}]]</span><span class="text-secondary">● [[#{espacio.reservado}]]</span><span class="text-danger">● [[#{espacio.nodisponible}]]</span></div>
+<section class="af-tarjeta"><p th:if="${#lists.isEmpty(filas)}">[[#{espacio.vacio}]]</p>
+<div class="table-responsive" th:unless="${#lists.isEmpty(filas)}"><table class="table table-bordered text-center align-middle af-agenda"><caption th:text="#{espacio.caption(${#temporals.format(fecha, 'dd/MM/yyyy')})}"></caption>
+<thead><tr><th scope="col">[[#{reserva.espacio}]]</th><th scope="col" th:each="f : ${franjas}" th:text="${#temporals.format(f.inicio, 'HH:mm') + '–' + #temporals.format(f.fin, 'HH:mm')}"></th></tr></thead>
 <tbody><tr th:each="fila : ${filas}"><th scope="row" th:title="${fila.espacio.nombre}" th:text="${fila.espacio.codigo}"></th><td th:each="celda : ${fila.celdas}">
-<a th:if="${celda.estado == 'Disponible'}" class="af-celda af-libre" th:href="@{/reserva/listado(fecha=${fecha},idEspacio=${fila.espacio.idEspacio},horaInicio=${celda.franja.inicio},horaFin=${celda.franja.fin})}" th:aria-label="${'Reservar ' + fila.espacio.codigo + ' a las ' + celda.franja.inicio}">Reservar</a>
-<span th:unless="${celda.estado == 'Disponible'}" class="af-celda" th:classappend="${celda.estado == 'Reservado' ? 'af-ocupado' : 'af-no-disponible'}" th:text="${celda.estado}"></span></td></tr></tbody></table></div></section>
-<div class="d-flex gap-3 mt-3"><a sec:authorize="hasRole('ADMINISTRADOR')" class="af-pill w-auto" th:href="@{/espacio/listado}">Gestionar espacios</a><a class="af-pill w-auto" th:href="@{/reserva/listado}">Reservas</a></div></main><div class="container pb-3 af-ruta">Espacios / Servicios</div><footer th:replace="~{general/fragmentos :: footer}"></footer></body></html>
+<a th:if="${celda.estado == 'Disponible'}" class="af-celda af-libre" th:href="@{/reserva/listado(fecha=${fecha},idEspacio=${fila.espacio.idEspacio},horaInicio=${celda.franja.inicio},horaFin=${celda.franja.fin})}" th:aria-label="#{espacio.reservaren(${fila.espacio.codigo}, ${celda.franja.inicio})}">[[#{espacio.reservar}]]</a>
+<span th:unless="${celda.estado == 'Disponible'}" class="af-celda" th:classappend="${celda.estado == 'Reservado' ? 'af-ocupado' : 'af-no-disponible'}" th:text="${celda.estado == 'Reservado'} ? #{espacio.reservado} : #{espacio.nodisponible}"></span></td></tr></tbody></table></div></section>
+<div class="d-flex gap-3 mt-3"><a sec:authorize="hasRole('ROLE_ADMINISTRADOR')" class="af-pill w-auto" th:href="@{/espacio/listado}">[[#{espacio.gestionar}]]</a><a class="af-pill w-auto" th:href="@{/reserva/listado}">[[#{plantilla.reservas}]]</a></div></main><div class="container pb-3 af-ruta">[[#{espacio.ruta}]]</div><footer th:replace="~{general/fragmentos :: footer}"></footer></body></html>

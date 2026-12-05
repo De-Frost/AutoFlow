@@ -23,6 +23,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/reserva")
 public class ReservaController {
 
+    private static final int POR_PAGINA = 10;
+
     private final ReservaService reservaService;
     private final MessageSource messageSource;
 
@@ -34,13 +36,20 @@ public class ReservaController {
             @RequestParam(required = false) Integer idEspacio,
             @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") java.time.LocalTime horaInicio,
             @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") java.time.LocalTime horaFin,
+            @RequestParam(value = "pagina", defaultValue = "1") int pagina,
             Model model) {
         model.addAttribute("idEspacioSeleccionado", idEspacio);
         model.addAttribute("horaInicioSeleccionada", horaInicio);
         model.addAttribute("horaFinSeleccionada", horaFin);
         var reservas = reservaService.buscar(fecha, estado, placa);
-        model.addAttribute("reservas", reservas);
+        //HU-R06: la tabla muestra las reservas de 10 en 10
+        int paginas = Math.max(1, (reservas.size() + POR_PAGINA - 1) / POR_PAGINA);
+        pagina = Math.min(Math.max(pagina, 1), paginas);
+        model.addAttribute("reservas", reservas.subList((pagina - 1) * POR_PAGINA,
+                Math.min(pagina * POR_PAGINA, reservas.size())));
         model.addAttribute("totalReservas", reservas.size());
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("paginas", paginas);
         //Se devuelven los filtros para que el formulario los siga mostrando
         model.addAttribute("fecha", fecha);
         model.addAttribute("estado", estado);

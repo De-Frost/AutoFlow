@@ -25,6 +25,7 @@
                         <th>[[#{cliente.nombre}]]</th>
                         <th>[[#{cliente.telefono}]]</th>
                         <th>[[#{cliente.correo}]]</th>
+                        <th>[[#{cliente.cuenta}]]</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -34,6 +35,10 @@
                         <td>[[${c.nombre}]]</td>
                         <td>[[${c.telefono}]]</td>
                         <td>[[${c.correo}]]</td>
+                        <td>
+                            <span th:if="${c.usuario != null}" class="badge text-bg-info">[[${c.usuario.username}]]</span>
+                            <span th:unless="${c.usuario != null}" class="text-secondary">[[#{cliente.sincuenta}]]</span>
+                        </td>
                         <td class="text-nowrap text-end">
                             <a th:href="@{/cliente/modificar/}+${c.idCliente}" class="btn btn-warning btn-sm">
                                 <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]</a>

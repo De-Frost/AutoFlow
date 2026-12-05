@@ -4,7 +4,9 @@ import com.autoflow.domain.Espacio;
 import com.autoflow.service.EspacioService;
 import jakarta.validation.Valid;
 import java.time.*;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -18,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/espacio")
 public class EspacioController {
     private final EspacioService servicio;
+    private final MessageSource messageSource;
     @GetMapping("/listado")
     public String listado(Model model) {
         model.addAttribute("espacios", servicio.listar()); return "espacio/listado";
@@ -31,23 +34,23 @@ public class EspacioController {
         model.addAttribute("espacio", servicio.obtener(id)); return "espacio/formulario";
     }
     @PostMapping("/guardar")
-    public String guardar(@Valid @ModelAttribute Espacio espacio, BindingResult binding, Model model, RedirectAttributes flash) {
+    public String guardar(@Valid @ModelAttribute Espacio espacio, BindingResult binding, Model model, RedirectAttributes flash, Locale locale) {
         if (binding.hasErrors()) return "espacio/formulario";
         try { servicio.guardar(espacio); }
-        catch (IllegalArgumentException ex) { model.addAttribute("error", ex.getMessage()); return "espacio/formulario"; }
+        catch (IllegalArgumentException ex) { model.addAttribute("error", messageSource.getMessage(ex.getMessage(), null, locale)); return "espacio/formulario"; }
         catch (DataIntegrityViolationException ex) {
-            model.addAttribute("error", "No se pudo guardar. Compruebe que el código no esté repetido."); return "espacio/formulario";
+            model.addAttribute("error", messageSource.getMessage("espacio.error03", null, locale)); return "espacio/formulario";
         }
-        flash.addFlashAttribute("todoOk", "Espacio guardado correctamente."); return "redirect:/espacio/listado";
+        flash.addFlashAttribute("todoOk", messageSource.getMessage("mensaje.actualizado", null, locale)); return "redirect:/espacio/listado";
     }
     @GetMapping("/{id}/estado")
     public String confirmarEstado(@PathVariable Integer id, Model model) {
         model.addAttribute("espacio", servicio.obtener(id)); return "espacio/estado";
     }
     @PostMapping("/{id}/estado")
-    public String estado(@PathVariable Integer id, @RequestParam boolean activo, RedirectAttributes flash) {
+    public String estado(@PathVariable Integer id, @RequestParam boolean activo, RedirectAttributes flash, Locale locale) {
         servicio.cambiarEstado(id, activo);
-        flash.addFlashAttribute("todoOk", activo ? "Espacio activado." : "Espacio desactivado. Las reservas existentes se conservan.");
+        flash.addFlashAttribute("todoOk", messageSource.getMessage(activo ? "espacio.exitoactivar" : "espacio.exitodesactivar", null, locale));
         return "redirect:/espacio/listado";
     }
     @GetMapping("/disponibilidad")

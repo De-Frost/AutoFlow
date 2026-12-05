@@ -1,9 +1,11 @@
 package com.autoflow.controller;
 
 import com.autoflow.service.OrdenServicioService;
+import com.autoflow.service.UsuarioService;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +16,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class OrdenServicioController {
     private final OrdenServicioService servicio;
     private final MessageSource messageSource;
+    private final UsuarioService usuarioService;
 
     @GetMapping("/orden/listado")
     public String listado(@RequestParam(required = false) Integer mecanico, Model model) {
+        var propio = mecanicoConSesion();
+        if (propio != null) {
+            mecanico = propio; //El mecanico siempre ve solo sus ordenes
+        }
         //Con mecanico filtra sus ordenes, sin el muestra todas
         model.addAttribute("ordenes", mecanico != null
                 ? servicio.listarPorMecanico(mecanico) : servicio.listar());
@@ -83,6 +90,7 @@ public class OrdenServicioController {
     public String estado(@PathVariable Integer id, Model model,
             RedirectAttributes redirectAttributes, Locale locale) {
         try {
+            revisarPropia(id);
             model.addAttribute("orden", servicio.obtener(id));
             model.addAttribute("estados", OrdenServicioService.ESTADOS);
             return "orden/estado";
@@ -97,6 +105,7 @@ public class OrdenServicioController {
     public String actualizarEstado(@PathVariable Integer id, @RequestParam String estado,
             RedirectAttributes redirectAttributes, Locale locale) {
         try {
+            revisarPropia(id);
             servicio.actualizarEstado(id, estado);
             redirectAttributes.addFlashAttribute("todoOk",
                     messageSource.getMessage("orden.exitoEstado", null, locale));
@@ -105,6 +114,23 @@ public class OrdenServicioController {
             redirectAttributes.addFlashAttribute("error",
                     messageSource.getMessage(e.getMessage(), null, locale));
             return "redirect:/orden/" + id + "/estado";
+        }
+    }
+
+    //HU-R17: si quien inicio sesion es mecanico devuelve su id; si no, null
+    private Integer mecanicoConSesion() {
+        var username = SecurityContextHolder.getContext().getAuthentication().getName();
+        var usuario = usuarioService.getUsuarioPorUsername(username).orElseThrow();
+        return "MECANICO".equals(usuario.getRol().getNombre()) ? usuario.getIdUsuario() : null;
+    }
+
+    //HU-R17: un mecanico solo cambia el estado de sus propias ordenes
+    private void revisarPropia(Integer idOrden) {
+        var propio = mecanicoConSesion();
+        var orden = servicio.obtener(idOrden);
+        if (propio != null && (orden.getMecanico() == null
+                || !propio.equals(orden.getMecanico().getIdUsuario()))) {
+            throw new IllegalArgumentException("orden.error08");
         }
     }
 }

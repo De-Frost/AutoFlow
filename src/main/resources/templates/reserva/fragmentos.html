@@ -79,6 +79,16 @@
                 </tbody>
             </table>
         </div>
+        <!-- HU-R06: paginas de la tabla, conservando los filtros -->
+        <nav th:if="${paginas > 1}" th:aria-label="#{lista.paginas}">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:each="i : ${#numbers.sequence(1, paginas)}"
+                    th:classappend="${i == pagina} ? 'active'">
+                    <a class="page-link" th:aria-current="${i == pagina} ? 'page'"
+                       th:href="@{/reserva/listado(fecha=${fecha},estado=${estado},placa=${placa},pagina=${i})}">[[${i}]]</a>
+                </li>
+            </ul>
+        </nav>
         <div class="text-center p-2" th:if="${reservas == null or reservas.empty}">
             <span>[[#{lista.vacia}]]</span></div>
     </div>

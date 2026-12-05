@@ -203,10 +203,10 @@ INSERT INTO repuesto (codigo, nombre, precio, cantidad_disponible, activo) VALUE
   ("REP005", "Filtro de aire", 11000.00, 3, TRUE);
 
 INSERT INTO usuario (username, password, nombre, activo, id_rol) VALUES
-  ("admin", "{noop}Admin1", "Administrador del taller", TRUE, 1),
-  ("recepcion", "{noop}Recep1", "Laura Mora Solano", TRUE, 2),
-  ("mecanico1", "{noop}Meca1", "Carlos Vargas Rojas", TRUE, 3),
-  ("mecanico2", "{noop}Meca2", "Diego Jiménez Castro", TRUE, 3);
+  ("admin", "$2a$10$Zs1k9hwZ28arbkP4s9Qgpux.rNQVpFftL94f2wWj6PZftopnXSHx.", "Administrador del taller", TRUE, 1),
+  ("recepcion", "$2a$10$jL8eHWNrmzFd7owJ8IM37uLnSTTy6k4LqegI5f7GI06dr/SCjn47e", "Laura Mora Solano", TRUE, 2),
+  ("mecanico1", "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSLNIFtWyg98HW", "Carlos Vargas Rojas", TRUE, 3),
+  ("mecanico2", "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG", "Diego Jiménez Castro", TRUE, 3);
 
 INSERT INTO cliente (identificacion, nombre, telefono, correo) VALUES
   ("1-1111-1111", "Ana Quesada Ramírez", "8888-1111", "ana.quesada@correo.com"),
@@ -221,7 +221,7 @@ INSERT INTO vehiculo (placa, marca, modelo, anio, id_cliente) VALUES
 
 /* Usuario de prueba con rol CLIENTE (HU-R07), asociado a Ana Quesada */
 INSERT INTO usuario (username, password, nombre, activo, id_rol) VALUES
-  ("cliente", "{noop}Cliente1", "Ana Quesada Ramírez", TRUE, 4);
+  ("cliente", "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO", "Ana Quesada Ramírez", TRUE, 4);
 UPDATE cliente SET id_usuario = LAST_INSERT_ID() WHERE identificacion = "1-1111-1111";
 
 INSERT INTO reserva (fecha, hora_inicio, hora_fin, motivo, estado, id_cliente, id_vehiculo, id_espacio) VALUES
@@ -249,3 +249,11 @@ UPDATE vehiculo SET imagen = "https://img2.carmax.com/assets/mmy-nissan-sentra-2
 UPDATE vehiculo SET imagen = "https://www.suzuki.cr/media/q1clzgso/tamao-gl-_header-copia-copy.png" WHERE placa = "MNP321";
 
 SELECT placa, marca, modelo, imagen FROM vehiculo;
+
+-- Contrasenas de los usuarios de prueba en BCrypt (Admin1, Recep1, Meca1, Meca2)
+UPDATE usuario SET password = "$2a$10$Zs1k9hwZ28arbkP4s9Qgpux.rNQVpFftL94f2wWj6PZftopnXSHx." WHERE username = "admin";
+UPDATE usuario SET password = "$2a$10$jL8eHWNrmzFd7owJ8IM37uLnSTTy6k4LqegI5f7GI06dr/SCjn47e" WHERE username = "recepcion";
+UPDATE usuario SET password = "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSLNIFtWyg98HW" WHERE username = "mecanico1";
+UPDATE usuario SET password = "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG" WHERE username = "mecanico2";
+UPDATE usuario SET password = "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO" WHERE username = "cliente";
+

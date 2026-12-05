@@ -32,11 +32,11 @@ public class EspacioService {
         if (datos.getCodigo() == null || datos.getCodigo().isBlank() || datos.getCodigo().length() > 10
                 || datos.getNombre() == null || datos.getNombre().isBlank() || datos.getNombre().length() > 50
                 || datos.getTipo() == null || !List.of("Bahía", "Elevador").contains(datos.getTipo())) {
-            throw new IllegalArgumentException("Revise el código, nombre y tipo del espacio.");
+            throw new IllegalArgumentException("espacio.error01");
         }
         String codigo = datos.getCodigo().strip().toUpperCase(Locale.ROOT);
         if (espacios.existsByCodigoIgnoreCaseAndIdEspacioNot(codigo, datos.getIdEspacio() == null ? 0 : datos.getIdEspacio())) {
-            throw new IllegalArgumentException("Ya existe un espacio con ese código.");
+            throw new IllegalArgumentException("espacio.error02");
         }
         var espacio = datos.getIdEspacio() == null ? new Espacio() : espacios.bloquearPorId(datos.getIdEspacio())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
