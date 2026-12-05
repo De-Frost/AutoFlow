@@ -88,10 +88,16 @@ public class ProjectConfig implements WebMvcConfigurer {
         "/orden/*/mecanicos", "/orden/*/asignar", "/orden/*/confirmacion"
     };
 
+    //Solo el cliente: reserva en linea y su confirmacion (HU-R07)
+    public static final String[] CLIENTE_URLS = {
+        "/reserva/solicitar", "/reserva/confirmada/**"
+    };
+
     //Atencion al cliente: clientes, reservas, recepcion, facturas, disponibilidad y creacion de ordenes
     public static final String[] ADMIN_RECEPCION_URLS = {
         "/cliente/**", "/reserva/**", "/recepcion/**", "/factura/**", "/espacio/disponibilidad",
-        "/orden/nueva", "/orden/generar/**", "/orden/*/servicios"
+        "/orden/nueva", "/orden/generar/**", "/orden/*/servicios",
+        "/vehiculo/propietario", "/vehiculo/agregar/**", "/vehiculo/guardar"
     };
 
     //Trabajo del taller: diagnosticos, consumo de repuestos, mecanicos y ordenes
@@ -104,6 +110,7 @@ public class ProjectConfig implements WebMvcConfigurer {
         http.authorizeHttpRequests(request -> request
                 .requestMatchers(PUBLIC_URLS).permitAll()
                 .requestMatchers(ADMIN_URLS).hasRole("ADMINISTRADOR")
+                .requestMatchers(CLIENTE_URLS).hasRole("CLIENTE")
                 .requestMatchers(ADMIN_RECEPCION_URLS).hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers(TALLER_URLS).hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "MECANICO")
                 .anyRequest().authenticated()
