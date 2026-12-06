@@ -26,6 +26,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
             + "OR LOWER(u.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) ORDER BY u.nombre ASC")
     public List<Usuario> consultaPorTexto(@Param("texto") String texto);
 
+    //Cuenta cuantos usuarios tienen ese correo, sin contar al que se esta editando
+    @Query("SELECT COUNT(u) FROM Usuario u WHERE u.correo = :correo "
+            + "AND (:idUsuario IS NULL OR u.idUsuario <> :idUsuario)")
+    public long contarCorreo(@Param("correo") String correo, @Param("idUsuario") Integer idUsuario);
+
     //Cuenta los usuarios activos que tienen un rol
     @Query("SELECT COUNT(u) FROM Usuario u WHERE u.rol.nombre = :rol AND u.activo = true")
     public long contarActivosPorRol(@Param("rol") String rol);

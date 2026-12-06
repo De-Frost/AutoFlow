@@ -23,6 +23,7 @@
                 <thead><tr>
                         <th>[[#{usuario.username}]]</th>
                         <th>[[#{usuario.nombre}]]</th>
+                        <th>[[#{usuario.correo}]]</th>
                         <th>[[#{usuario.rol}]]</th>
                         <th>[[#{usuario.estado}]]</th>
                         <th></th>
@@ -32,6 +33,7 @@
                     <tr th:each="u : ${usuarios}">
                         <td class="fw-semibold">[[${u.username}]]</td>
                         <td>[[${u.nombre}]]</td>
+                        <td>[[${u.correo}]]</td>
                         <td><span class="badge text-bg-info" th:text="#{${'rol.' + u.rol.nombre}}"></span></td>
                         <td>
                             <span th:if="${u.activo}" class="badge text-bg-success">[[#{texto.activo}]]</span>
@@ -71,6 +73,10 @@
                             <label for="nombre" class="form-label">[[#{usuario.nombre}]]</label>
                             <input type="text" id="nombre" name="nombre" class="form-control"
                                    maxlength="100" required="true"/></div>
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">[[#{usuario.correo}]]</label>
+                            <input type="email" id="correo" name="correo" class="form-control"
+                                   maxlength="100" autocomplete="off" required="true"/></div>
                         <div class="mb-3">
                             <label for="password" class="form-label">[[#{usuario.password}]]</label>
                             <input type="password" id="password" name="password" class="form-control"
@@ -123,6 +129,11 @@
                 <label for="nombre" class="form-label">[[#{usuario.nombre}]]</label>
                 <input type="text" id="nombre" name="nombre" class="form-control"
                        th:value="${usuario.nombre}" maxlength="100" required="true"/>
+            </div>
+            <div class="mb-3">
+                <label for="correo" class="form-label">[[#{usuario.correo}]]</label>
+                <input type="email" id="correo" name="correo" class="form-control"
+                       th:value="${usuario.correo}" maxlength="100" required="true"/>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">[[#{usuario.password}]]</label>
