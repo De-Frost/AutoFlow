@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <main class="container py-4">
+            <div class="af-login">
+                <h1 class="af-login-titulo">[[#{login.titulo}]]</h1>
+                <div class="af-logo af-login-logo"><i class="fa-solid fa-key"></i></div>
+
+                <form class="af-login-tarjeta" th:action="@{/recuperar/enviar}" method="post">
+                    <h2 class="af-login-subtitulo">[[#{recuperar.titulo}]]</h2>
+                    <p class="small">[[#{recuperar.texto}]]</p>
+
+                    <div th:if="${param.error}" class="alert alert-danger rounded-pill py-2" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation"></i> [[#{recuperar.error}]]</div>
+
+                    <div class="af-login-campo">
+                        <input type="text" name="username" class="form-control rounded-pill"
+                               maxlength="30" required="true" autofocus="autofocus" autocomplete="username"
+                               th:placeholder="#{login.usuario}" th:aria-label="#{login.usuario}"/>
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="af-login-campo">
+                        <input type="email" name="correo" class="form-control rounded-pill"
+                               maxlength="100" required="true" autocomplete="email"
+                               th:placeholder="#{usuario.correo}" th:aria-label="#{usuario.correo}"/>
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+
+                    <button type="submit" class="af-pill border-0 mt-4">[[#{recuperar.enviar}]]</button>
+                    <p class="mt-3 mb-0"><a th:href="@{/login}">[[#{recuperar.regresar}]]</a></p>
+                </form>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

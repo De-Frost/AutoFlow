@@ -16,6 +16,8 @@
                         <i class="fa-solid fa-triangle-exclamation"></i> [[#{login.error}]]</div>
                     <div th:if="${param.logout}" class="alert alert-success rounded-pill py-2" role="status">
                         <i class="fa-solid fa-circle-check"></i> [[#{login.salio}]]</div>
+                    <div th:if="${param.recuperado}" class="alert alert-success rounded-pill py-2" role="status">
+                        <i class="fa-solid fa-envelope-circle-check"></i> [[#{login.recuperado}]]</div>
 
                     <div class="af-login-campo">
                         <input type="text" name="username" class="form-control rounded-pill"
@@ -31,6 +33,7 @@
                     </div>
 
                     <button type="submit" class="af-pill border-0 mt-4">[[#{login.entrar}]]</button>
+                    <p class="mt-3 mb-0"><a th:href="@{/recuperar}">[[#{login.olvido}]]</a></p>
                 </form>
 
                 <!-- Cambio de idioma -->

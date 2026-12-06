@@ -78,7 +78,7 @@ public class ProjectConfig implements WebMvcConfigurer {
 
     //Direcciones sin sesion: inicio de sesion, errores y archivos estaticos
     public static final String[] PUBLIC_URLS = {
-        "/login", "/acceso_denegado", "/error", "/css/**", "/js/**", "/img/**", "/webjars/**"
+        "/login", "/recuperar/**", "/acceso_denegado", "/error", "/css/**", "/js/**", "/img/**", "/webjars/**"
     };
 
     //Solo el administrador: usuarios, repuestos, espacios y asignacion de mecanicos
