@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.validation.Validator;
@@ -70,10 +70,10 @@ public class ProjectConfig implements WebMvcConfigurer {
         return validador;
     }
 
-    //Lee el prefijo de la contrasena guardada
+    //Cifra la contrasena con BCrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        return new BCryptPasswordEncoder();
     }
 
     //Direcciones sin sesion: inicio de sesion, errores y archivos estaticos
@@ -81,12 +81,38 @@ public class ProjectConfig implements WebMvcConfigurer {
         "/login", "/acceso_denegado", "/error", "/css/**", "/js/**", "/img/**", "/webjars/**"
     };
 
+    //Solo el administrador: usuarios, repuestos, espacios y asignacion de mecanicos
+    public static final String[] ADMIN_URLS = {
+        "/usuario/**", "/repuesto/**",
+        "/espacio/listado", "/espacio/nuevo", "/espacio/editar/**", "/espacio/guardar", "/espacio/*/estado",
+        "/orden/*/mecanicos", "/orden/*/asignar", "/orden/*/confirmacion"
+    };
+
+    //Solo el cliente: reserva en linea y su confirmacion (HU-R07)
+    public static final String[] CLIENTE_URLS = {
+        "/reserva/solicitar", "/reserva/confirmada/**"
+    };
+
+    //Atencion al cliente: clientes, reservas, recepcion, facturas, disponibilidad y creacion de ordenes
+    public static final String[] ADMIN_RECEPCION_URLS = {
+        "/cliente/**", "/reserva/**", "/recepcion/**", "/factura/**", "/espacio/disponibilidad",
+        "/orden/nueva", "/orden/generar/**", "/orden/*/servicios",
+        "/vehiculo/propietario", "/vehiculo/agregar/**", "/vehiculo/guardar"
+    };
+
+    //Trabajo del taller: diagnosticos, consumo de repuestos, mecanicos y ordenes
+    public static final String[] TALLER_URLS = {
+        "/diagnostico/**", "/movimiento/**", "/mecanico/**", "/orden/**"
+    };
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(request -> request
                 .requestMatchers(PUBLIC_URLS).permitAll()
-                .requestMatchers("/espacio/disponibilidad").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
-                .requestMatchers("/espacio/**").hasRole("ADMINISTRADOR")
+                .requestMatchers(ADMIN_URLS).hasRole("ADMINISTRADOR")
+                .requestMatchers(CLIENTE_URLS).hasRole("CLIENTE")
+                .requestMatchers(ADMIN_RECEPCION_URLS).hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                .requestMatchers(TALLER_URLS).hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "MECANICO")
                 .anyRequest().authenticated()
         ).formLogin(form -> form //Formulario de inicio de sesion
                 .loginPage("/login")

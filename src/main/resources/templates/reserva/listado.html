@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <head th:replace="~{general/fragmentos :: head}"/>
     <body>
         <header th:replace="~{general/fragmentos :: header}"/>
 
         <main>
-            <div class="container pt-3" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')"><a class="af-pill w-auto d-inline-block" th:href="@{/espacio/disponibilidad}">Consultar disponibilidad</a></div>
+            <div class="container pt-3" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR','ROLE_RECEPCIONISTA')"><a class="af-pill w-auto d-inline-block" th:href="@{/espacio/disponibilidad}">[[#{espacio.consultardisponibilidad}]]</a></div>
             <section th:replace="~{reserva/fragmentos :: listado}"/>
             <section th:replace="~{reserva/fragmentos :: agregar}"/>
             <section th:replace="~{reserva/fragmentos :: cancelar}"/>

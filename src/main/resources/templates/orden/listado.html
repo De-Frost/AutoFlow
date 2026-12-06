@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{general/fragmentos :: head}"></head>
 <body><header th:replace="~{general/fragmentos :: header}"></header>
 <main class="container af-hu16"><section class="af-tarjeta af-orden">
 <a class="af-volver" th:href="@{/servicios}">← [[#{accion.regresar}]]</a>
 <h1>[[#{orden.listado}]]</h1>
-<a class="af-boton" th:href="@{/orden/nueva}">[[#{orden.nueva}]]</a>
+<a class="af-boton" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR','ROLE_RECEPCIONISTA')" th:href="@{/orden/nueva}">[[#{orden.nueva}]]</a>
 <p th:if="${#lists.isEmpty(ordenes)}">[[#{orden.vacio}]]</p>
 <article class="af-mecanico" th:each="orden : ${ordenes}">
 <div><strong>[[#{orden.orden}]] OS-[[${orden.idOrden}]]</strong><p th:text="${orden.diagnostico.recepcion.vehiculo.placa + ' · ' + orden.estado}"></p>

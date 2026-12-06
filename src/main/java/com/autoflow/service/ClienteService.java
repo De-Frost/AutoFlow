@@ -30,6 +30,16 @@ public class ClienteService {
         return clienteRepository.findById(idCliente);
     }
 
+    @Transactional(readOnly = true)
+    public List<Cliente> getClientesSinCuenta() {
+        return clienteRepository.consultaClientesSinCuenta();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Cliente> getClienteDe(Integer idUsuario) {
+        return clienteRepository.consultaClienteDeUsuario(idUsuario);
+    }
+
     @Transactional
     public void save(Cliente cliente) {
         if (cliente.getIdCliente() == null) {
@@ -53,6 +63,11 @@ public class ClienteService {
     public void delete(Integer idCliente) {
         if (!clienteRepository.existsById(idCliente)) {
             throw new IllegalArgumentException("El cliente con ID " + idCliente + " no existe.");
+        }
+        //Un cliente con cuenta no se elimina: se desactiva su usuario
+        var cliente = clienteRepository.findById(idCliente).get();
+        if (cliente.getUsuario() != null) {
+            throw new IllegalStateException("El cliente tiene una cuenta de usuario.");
         }
         try {
             clienteRepository.deleteById(idCliente);

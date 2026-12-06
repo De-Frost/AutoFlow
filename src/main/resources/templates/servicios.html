@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <head th:replace="~{general/fragmentos :: head}"/>
     <body>
         <header th:replace="~{general/fragmentos :: header}"/>
@@ -8,9 +9,9 @@
         <main class="container py-5">
             <!-- Submenu de Servicios -->
             <div class="row row-cols-1 row-cols-md-3 g-4 justify-content-center">
-                <div class="col"><a th:href="@{/diagnostico/listado}" class="af-pill">[[#{plantilla.diagnosticos}]]</a></div>
-                <div class="col"><a th:href="@{/orden/listado}" class="af-pill">[[#{plantilla.ordenes}]]</a></div>
-                <div class="col"><a th:href="@{/mecanico/listado}" class="af-pill">[[#{plantilla.mecanicos}]]</a></div>
+                <div class="col" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR','ROLE_RECEPCIONISTA','ROLE_MECANICO')"><a th:href="@{/diagnostico/listado}" class="af-pill">[[#{plantilla.diagnosticos}]]</a></div>
+                <div class="col" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR','ROLE_RECEPCIONISTA','ROLE_MECANICO')"><a th:href="@{/orden/listado}" class="af-pill">[[#{plantilla.ordenes}]]</a></div>
+                <div class="col" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR','ROLE_RECEPCIONISTA','ROLE_MECANICO')"><a th:href="@{/mecanico/listado}" class="af-pill">[[#{plantilla.mecanicos}]]</a></div>
             </div>
         </main>
 
