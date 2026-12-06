@@ -17,10 +17,12 @@ CREATE TABLE usuario (
   username VARCHAR(30) NOT NULL,
   password VARCHAR(512) NOT NULL,
   nombre VARCHAR(100) NOT NULL,
+  correo VARCHAR(100) NULL,
   activo BOOLEAN NOT NULL DEFAULT TRUE,
   id_rol INT NOT NULL,
   PRIMARY KEY (id_usuario),
   UNIQUE KEY uk_usuario_username (username),
+  UNIQUE KEY uk_usuario_correo (correo),
   FOREIGN KEY fk_usuario_rol (id_rol) REFERENCES rol (id_rol)
 ) ENGINE = InnoDB;
 
@@ -202,11 +204,11 @@ INSERT INTO repuesto (codigo, nombre, precio, cantidad_disponible, activo) VALUE
   ("REP004", "Bujía de iridio", 9800.00, 16, TRUE),
   ("REP005", "Filtro de aire", 11000.00, 3, TRUE);
 
-INSERT INTO usuario (username, password, nombre, activo, id_rol) VALUES
-  ("admin", "$2a$10$Zs1k9hwZ28arbkP4s9Qgpux.rNQVpFftL94f2wWj6PZftopnXSHx.", "Administrador del taller", TRUE, 1),
-  ("recepcion", "$2a$10$jL8eHWNrmzFd7owJ8IM37uLnSTTy6k4LqegI5f7GI06dr/SCjn47e", "Laura Mora Solano", TRUE, 2),
-  ("mecanico1", "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSLNIFtWyg98HW", "Carlos Vargas Rojas", TRUE, 3),
-  ("mecanico2", "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG", "Diego Jiménez Castro", TRUE, 3);
+INSERT INTO usuario (username, password, nombre, correo, activo, id_rol) VALUES
+  ("admin", "$2a$10$Zs1k9hwZ28arbkP4s9Qgpux.rNQVpFftL94f2wWj6PZftopnXSHx.", "Administrador del taller", "admin@example.com", TRUE, 1),
+  ("recepcion", "$2a$10$jL8eHWNrmzFd7owJ8IM37uLnSTTy6k4LqegI5f7GI06dr/SCjn47e", "Laura Mora Solano", "recepcion@example.com", TRUE, 2),
+  ("mecanico1", "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSLNIFtWyg98HW", "Carlos Vargas Rojas", "mecanico1@example.com", TRUE, 3),
+  ("mecanico2", "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG", "Diego Jiménez Castro", "mecanico2@example.com", TRUE, 3);
 
 INSERT INTO cliente (identificacion, nombre, telefono, correo) VALUES
   ("1-1111-1111", "Ana Quesada Ramírez", "8888-1111", "ana.quesada@correo.com"),
@@ -220,8 +222,8 @@ INSERT INTO vehiculo (placa, marca, modelo, anio, id_cliente) VALUES
   ("MNP321", "Suzuki", "Swift", 2020, 3);
 
 /* Usuario de prueba con rol CLIENTE (HU-R07), asociado a Ana Quesada */
-INSERT INTO usuario (username, password, nombre, activo, id_rol) VALUES
-  ("cliente", "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO", "Ana Quesada Ramírez", TRUE, 4);
+INSERT INTO usuario (username, password, nombre, correo, activo, id_rol) VALUES
+  ("cliente", "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO", "Ana Quesada Ramírez", "cliente@example.com", TRUE, 4);
 UPDATE cliente SET id_usuario = LAST_INSERT_ID() WHERE identificacion = "1-1111-1111";
 
 INSERT INTO reserva (fecha, hora_inicio, hora_fin, motivo, estado, id_cliente, id_vehiculo, id_espacio) VALUES
@@ -257,3 +259,11 @@ UPDATE usuario SET password = "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSL
 UPDATE usuario SET password = "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG" WHERE username = "mecanico2";
 UPDATE usuario SET password = "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO" WHERE username = "cliente";
 
+
+-- Correo de los usuarios (solo si su base ya existia antes de esta rama; quite los -- y corralo una vez)
+-- ALTER TABLE usuario ADD COLUMN correo VARCHAR(100) NULL UNIQUE AFTER nombre;
+-- UPDATE usuario SET correo = "admin@example.com" WHERE username = "admin";
+-- UPDATE usuario SET correo = "recepcion@example.com" WHERE username = "recepcion";
+-- UPDATE usuario SET correo = "mecanico1@example.com" WHERE username = "mecanico1";
+-- UPDATE usuario SET correo = "mecanico2@example.com" WHERE username = "mecanico2";
+-- UPDATE usuario SET correo = "cliente@example.com" WHERE username = "cliente";

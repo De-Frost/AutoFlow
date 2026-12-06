@@ -33,6 +33,13 @@ public class Usuario implements Serializable {
     @Size(max = 100)
     private String nombre;
 
+    //Correo para recuperar la contrasena
+    @Column(unique = true, length = 100)
+    @NotBlank
+    @Email
+    @Size(max = 100)
+    private String correo;
+
     @Column(nullable = false)
     private boolean activo = true;
 
