@@ -259,11 +259,9 @@ UPDATE usuario SET password = "$2a$10$kOWOjBxaJLkX4WuoimEVbOa3jBxeOStpPeMS1j6JSL
 UPDATE usuario SET password = "$2a$10$tSHcUhecshpFk/5TICSCgO/2np3W/XIWsb05ZfY/kYEIX54iRr2TG" WHERE username = "mecanico2";
 UPDATE usuario SET password = "$2a$10$dCglbg78/BD3ofNhj1Qd/er1T6a2.GA5x91xzzNtoJq9L7Kd/dbjO" WHERE username = "cliente";
 
-
--- Correo de los usuarios (solo si su base ya existia antes de esta rama; quite los -- y corralo una vez)
--- ALTER TABLE usuario ADD COLUMN correo VARCHAR(100) NULL UNIQUE AFTER nombre;
--- UPDATE usuario SET correo = "admin@example.com" WHERE username = "admin";
--- UPDATE usuario SET correo = "recepcion@example.com" WHERE username = "recepcion";
--- UPDATE usuario SET correo = "mecanico1@example.com" WHERE username = "mecanico1";
--- UPDATE usuario SET correo = "mecanico2@example.com" WHERE username = "mecanico2";
--- UPDATE usuario SET correo = "cliente@example.com" WHERE username = "cliente";
+-- Revision de AIVEN
+USE autoflow;
+SHOW TABLES;
+SELECT username, correo, activo FROM usuario;
+SELECT COUNT(*) FROM cliente;
+SELECT COUNT(*) FROM repuesto;
