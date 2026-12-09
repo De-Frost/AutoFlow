@@ -29,13 +29,14 @@ AutoFlow reúne en una sola aplicación web las actividades de un taller automot
 4.	Al terminar la tarea se abre un pull request hacia main. Mientras otro integrante revisa y aprueba el pull request.
 5.	Los conflictos se resuelven en la rama de trabajo y no en main.
 
-## 4. Avance del proyecto (Avance 2)
+## 4. Usuarios de Prueba
 
-@De-Frost : H18, H19, H20.  
-@jose-arroyo-dev : HU14, HU15, HU16.  
-@sbrenes26 : HU8, HU9, HU10.  
-@AndreyKdo : HU6, HU3 y HU5.  
-
+- admin / Admin1 (Administrador) Permisos: usuarios, repuestos, gestión de espacios, asignar mecánicos y todo lo del recepcionista y el mecánico  
+- recepcion / Recep1 (Recepcionista) Permisos: Clientes, vehículos, reservas, disponibilidad de espacios, recepción, comprobantes, generar órdenes y facturación  
+- mecanico1 / Meca1 (Mecánico) Permisos: Diagnósticos, sus órdenes asignadas, estado de la orden y consumo de repuestos  
+- mecanico2 / Meca2 (Mecánico) Permisos: Diagnósticos, sus órdenes asignadas, estado de la orden y consumo de repuestos  
+- cliente / Cliente1` (Cliente) (Ana Quesada Ramírez) Permisos: Sus vehículos y reservar en línea
+  
 ## 5. Requsitos para ejecucion
 
 ### Requisitos
@@ -44,7 +45,7 @@ AutoFlow reúne en una sola aplicación web las actividades de un taller automot
 - Netbeans con Maven
 - MySQL 8
 
-### Pasos
+### Pasos para desplegar en local
 
 1. Clonar el repositorio
 2. Abrir MySQL Workbench y ejecutar completo el script "scriptBD/autoflow.sql"
@@ -52,54 +53,67 @@ AutoFlow reúne en una sola aplicación web las actividades de un taller automot
 4. Ejecutar el proyecto.
 5. Abrir "http://localhost:8080".
 
+### Pasos para desplegar en Nube
 
-## 6. Documentación por historia
+1. **Aiven:** crear un servicio MySQL gratuito y ejecutar "scriptBD/autoflow.sql" desde MySQL Workbench (conexión con SSL en "Require"). Aiven usa el modo `ANSI`, así que antes del script se ejecuta: SET SESSION sql_mode = 'ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION,NO_ZERO_DATE,NO_ZERO_IN_DATE,STRICT_ALL_TABLES';
+   
+2. **Render:** crear un **Web Service** desde este repositorio, rama "main", tipo **Docker**, con las variables:
+   - DB_URL = jdbc:mysql://HOST:PUERTO/autoflow?sslMode=REQUIRED
+   - DB_USERNAME = usuario de Aiven
+   - DB_PASSWORD = contraseña de Aiven
 
-### Reservas (HU-R06, HU-R03, HU-R05)
+## 6. Funcionalidades
 
-- Muestra las reservas con filtros por fecha, estado y placa. Permite registrar una reserva sin choques de horario, y cancelarla indicando el motivo. Una reserva que ya llegó al taller no se puede cancelar.
+### Roles y Permisos
+- El administrador registra y edita usuarios con su rol; no se borran, se desactivan, y siempre queda al menos un administrador activo. Un usuario con rol Cliente se une a un cliente registrado. Cada rol entra solo a sus pantallas, y el menú muestra solo sus opciones.
 
-### Recepción de vehículos (HU-R08, HU-R09, HU-R10)
+### Recuperar Contraseña
+- Desde el login, con el usuario y el correo registrado, el sistema genera una contraseña temporal (BCrypt) y la envía por correo. Si los datos no coinciden, no se revela si el usuario existe.
 
-- Con reserva: se busca por placa o cliente, se confirma la llegada y se registra el estado inicial del vehículo. Sin reserva: se elige el vehículo y se registra igual. Cada reserva se recibe una sola vez.
+### Idiomas
+- Todos los textos están en español, inglés y portugués, y se cambian desde el menú.
 
-### Registrar diagnóstico (HU-R14)
+  
+## 7. Documentación por historia
 
-- Lista los vehículos recibidos que aún no tienen diagnóstico. Se escriben las fallas y los trabajos necesarios y al guardar se pasa a generar la orden.
+### Espacios y disponibilidad (HU-R01, HU-R02)
 
-### Generar orden de servicio (HU-R15)
+El administrador crea, edita y activa o desactiva elevadores y bahías; los códigos no se repiten. La agenda muestra por fecha las franjas de una hora (08:00 a 17:00, hora de Costa Rica) como Disponible, Reservado o No disponible. Desde una franja libre se abre el formulario de reserva con el espacio y la hora ya puestos. Al desactivar un espacio se conservan sus reservas y se bloquean las nuevas.
 
-- Se elige un diagnóstico sin orden y se agregan los servicios con descripción, cantidad y costo. La orden se crea en estado Pendiente y sin mecánico.
+### Reservas (HU-R03, HU-R04, HU-R05, HU-R06)
 
-### Asignar mecánico y estado de la orden (HU-R16, HU-R17)
+Registro de reservas sin choques de horario ni fechas pasadas. Una reserva se puede modificar o cancelar con motivo mientras el vehículo no haya llegado al taller. El listado se filtra por fecha, estado y placa, y se pagina de 10 en 10.
 
-- Se asigna un mecánico activo (se ve su carga de trabajo) y se cambia el estado: Pendiente, En proceso o Finalizada. No se puede iniciar ni finalizar sin mecánico, y una orden finalizada ya no se modifica.
+### Reserva en línea del cliente (HU-R07)
 
-### Inventario de repuestos (HU-R18)
+El cliente elige su vehículo, fecha, hora y motivo; el sistema le asigna automáticamente el primer espacio libre y muestra la confirmación.
 
-- Permite registrar, modificar, buscar por código o nombre y eliminar repuestos. El código no se repite y un repuesto que ya se usó no se puede eliminar.
+### Recepción de vehículos (HU-R08, HU-R09, HU-R10, HU-R11)
 
-### Consumo de repuestos (HU-R19)
+Con reserva, se busca por placa o cliente y se confirma la llegada; sin reserva, se elige el vehículo. En ambos casos se registra el estado inicial (kilometraje, combustible, daños visibles, falla reportada y objetos personales). Cada recepción tiene un comprobante imprimible.
 
-- Se elige una orden sin finalizar y un repuesto; no deja pedir más de lo que hay en inventario. Al registrar, se descuenta el stock, el repuesto queda en la orden con su precio y se guarda en el historial.
+### Clientes y vehículos (HU-R12, HU-R13)
+
+Registro, búsqueda y edición de clientes, con la columna de su cuenta de usuario. Registro de vehículos por cliente; el cliente solo ve sus propios vehículos.
+
+### Diagnóstico, orden de servicio y mecánicos (HU-R14, HU-R15, HU-R16, HU-R17)
+
+El mecánico registra las fallas y los trabajos de cada vehículo recibido. Con el diagnóstico se genera la orden de servicio con sus servicios, cantidades y costos. El administrador asigna un mecánico activo, viendo su carga de trabajo. El mecánico ve solo sus órdenes y cambia su estado: Pendiente, En proceso o Finalizada. Una orden finalizada ya no se modifica.
+
+### Repuestos y consumo (HU-R18, HU-R19)
+
+Inventario de repuestos con código único, búsqueda y control de stock. El consumo de repuestos en una orden descuenta el inventario, guarda el precio en la orden y queda en el historial de movimientos.
 
 ### Facturación (HU-R20)
 
-- Lista las órdenes finalizadas que aún no tienen factura. La vista previa muestra cliente, vehículo, servicios y repuestos, y el total. Cada orden tiene una sola factura.
+Lista las órdenes finalizadas sin factura y genera la factura con cliente, vehículo, servicios, repuestos y total.
 
-## 7. Referencias
 
+## 8. Referencias y Anexos
+
+- Aplicación desplegada: [Render](https://autoflow-2ope.onrender.com).
+- Articulo Científico: [Articulo Cientifico](https://ufidelitas-my.sharepoint.com/:b:/r/personal/eflores80385_ufide_ac_cr/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Feflores80385%5Fufide%5Fac%5Fcr%2FDocuments%2FProyecto%20%2D%20Desarrollo%20de%20Aplicaciones%20Web%20y%20Patrones%2FAvance%203%2FG1%5FSC403%5FVN%5FArticuloCientifico%2Epdf&parent=%2Fpersonal%2Feflores80385%5Fufide%5Fac%5Fcr%2FDocuments%2FProyecto%20%2D%20Desarrollo%20de%20Aplicaciones%20Web%20y%20Patrones%2FAvance%203&share=cQoF%5FPqSqDFvQaKCDQgwCuzXEgUD4LkJxFCrDKwWQO3%5F2i1jig).
 - **Foto de fondo del taller:** Autor: Mike van Schoonderwalt. Fuente: [Pexels](https://www.pexels.com/photo/engine-parts-on-shelves-in-car-workshop-5506059/). Licencia: Pexels License (uso libre).
-- **Prototipo de diseño:** Figma del equipo.
+- **Prototipo de diseño:** [Figma del equipo](https://www.figma.com/design/NKskXx922kJ2be6voBBahP/Prototipo-Proyecto?node-id=0-1&p=f&t=VZqwgJYFBfDrvBXg-0).
 - **Video Evidencia Avance2:** [Video](https://ufidelitas-my.sharepoint.com/:v:/r/personal/eflores80385_ufide_ac_cr/_layouts/15/stream.aspx?id=%2Fpersonal%2Feflores80385_ufide_ac_cr%2FDocuments%2FProyecto%20-%20Desarrollo%20de%20Aplicaciones%20Web%20y%20Patrones%2FAvance%202%2FEvidencia_Avance2_G1.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQrsa1IIuxRbTI9gC-G6OwNfEgUC9Xup03wI-RCkj0Amgu7KCA).
 
-
-## HU-R01 y HU-R02: espacios y disponibilidad
-
-En Inicio → Espacios se consulta la agenda por fecha. Administrador y recepcionista pueden consultar; solo el administrador puede gestionar el catálogo desde Gestionar espacios. El catálogo permite crear, editar y activar/desactivar con confirmación. Los códigos son únicos y los tipos admitidos son Bahía y Elevador. La desactivación conserva las reservas existentes y bloquea nuevas reservas.
-
-La agenda usa franjas de una hora, inicialmente de 08:00 a 17:00, configurables mediante `autoflow.horario.apertura` y `autoflow.horario.cierre`. Usa la hora de Costa Rica. Un solapamiento parcial ocupa toda la franja; las reservas canceladas no ocupan espacio. Los espacios inactivos y las horas pasadas aparecen como No disponible; las reservas existentes se muestran como Reservado incluso si el espacio se desactivó.
-
-Reservar abre el formulario existente con espacio, fecha e intervalo precargados. La disponibilidad se vuelve a validar al guardar. Creación, modificación y desactivación bloquean transaccionalmente el espacio para coordinar operaciones concurrentes. No se requieren cambios al esquema SQL.
-
-Pruebas: `mvn -Dtest=EspacioServiceTests test`.
